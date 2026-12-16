@@ -107,28 +107,9 @@ export function setMuted(m) {
 }
 
 function fallbackSpeech(seg, myQueue) {
-  return new Promise((resolve) => {
-    if (
-      myQueue !== currentQueue ||
-      audioMuted ||
-      typeof window === 'undefined' ||
-      !('speechSynthesis' in window) ||
-      !seg?.text
-    ) {
-      return resolve();
-    }
-    window.speechSynthesis.cancel();
-    const cfg = STYLE_SETTINGS[seg.style] || STYLE_SETTINGS.statement;
-    const utter = new SpeechSynthesisUtterance(seg.text);
-    if (ttsVoice) utter.voice = ttsVoice;
-    utter.rate = cfg.rate;
-    utter.pitch = cfg.pitch;
-    utter.volume = 1;
-    utter.onend = resolve;
-    utter.onerror = resolve;
-    if (myQueue !== currentQueue || audioMuted) return resolve();
-    window.speechSynthesis.speak(utter);
-  });
+  // Per audio pipeline specification: no robotic Web Speech fallback.
+  // If a pre-generated ElevenLabs .mp3 is missing, skip gracefully.
+  return Promise.resolve();
 }
 
 export function speakSegment(seg, myQueue) {
