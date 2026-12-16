@@ -1,0 +1,172 @@
+import React, { useState, useEffect } from 'react';
+import confetti from 'canvas-confetti';
+import { BgSymbols } from '../components/TopNav.jsx';
+import { PRACTICE_WORLDS } from '../data/pythonData.js';
+import { playMappedAudio, playCheer, stopNarration } from '../utils/narration.js';
+
+export function ReflectPhase({ xp, stars, bestStreak, worldResults, muted, onComplete }) {
+  const [reflectionText, setReflectionText] = useState('');
+  const minLength = 10;
+
+  useEffect(() => {
+    playMappedAudio('reflect_1', muted);
+    return () => stopNarration();
+  }, [muted]);
+
+  const handleSubmit = () => {
+    playCheer('Outstanding reflection! BitBot is fully rebooted!', muted);
+    try {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    } catch {
+      // ignore if confetti fails in headless mode
+    }
+    onComplete();
+  };
+
+  const charCount = reflectionText.trim().length;
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5 relative select-none z-10">
+      <BgSymbols />
+
+      <div className="w-full max-w-4xl bg-[#160b38]/95 border-2 border-purple-400/40 rounded-3xl p-4 sm:p-7 shadow-2xl backdrop-blur-md flex flex-col items-center fade-in-up z-20 my-auto">
+        <div className="w-24 h-2 bg-purple-400 rounded-full mb-2.5 shadow-[0_0_18px_rgba(168,85,247,0.85)] shrink-0" />
+
+        <h2 className="font-display font-bold text-2xl sm:text-4xl text-white mb-4 flex items-center gap-2.5 shrink-0">
+          <span className="text-3xl sm:text-4xl">🏆</span>
+          <span>Reflect &amp; Scoreboard</span>
+        </h2>
+
+        {/* Top 3 Score Cards */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4 w-full mb-4 shrink-0">
+          <div className="bg-[#1a0e42]/95 border-2 border-purple-400/35 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center shadow-lg">
+            <span className="text-2xl sm:text-3xl mb-1">✨</span>
+            <span className="font-display font-bold text-2xl sm:text-4xl text-amber-400 mb-0.5">{xp}</span>
+            <span className="text-xs sm:text-base font-black text-slate-200">Total XP</span>
+          </div>
+
+          <div className="bg-[#1a0e42]/95 border-2 border-purple-400/35 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center shadow-lg">
+            <span className="text-2xl sm:text-3xl mb-1">⭐</span>
+            <span className="font-display font-bold text-2xl sm:text-4xl text-amber-400 mb-0.5">{stars} / 30</span>
+            <span className="text-xs sm:text-base font-black text-slate-200">Stars</span>
+          </div>
+
+          <div className="bg-[#1a0e42]/95 border-2 border-purple-400/35 rounded-2xl p-3 sm:p-4 flex flex-col items-center text-center shadow-lg">
+            <span className="text-2xl sm:text-3xl mb-1">🔥</span>
+            <span className="font-display font-bold text-2xl sm:text-4xl text-amber-400 mb-0.5">{bestStreak}</span>
+            <span className="text-xs sm:text-base font-black text-slate-200">Best Streak</span>
+          </div>
+        </div>
+
+        {/* WORLD RESULTS */}
+        <div className="w-full flex flex-col items-center mb-3 shrink-0">
+          <span className="text-xs sm:text-sm font-black text-amber-400 tracking-wider uppercase mb-2">
+            WORLD RESULTS
+          </span>
+          <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 w-full">
+            {PRACTICE_WORLDS.map((w, idx) => {
+              const res = worldResults[idx];
+              return (
+                <div
+                  key={w.id}
+                  className="bg-[#1a0e42]/80 border-2 border-purple-400/30 rounded-xl p-2 flex flex-col items-center justify-between text-center min-h-[56px] shadow-sm"
+                >
+                  <span className="text-xs font-black text-slate-200">W{idx + 1}</span>
+                  <span className="text-xs font-black text-amber-400 mt-1">
+                    {res != null && res > 0 ? `${res}★` : '—'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="w-full border-t border-white/15 my-2.5 shrink-0" />
+
+        {/* Reflection Prompt with BitBot */}
+        <div className="w-full flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 mb-4 shrink-0">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1e0e4a] border-2 border-cyan-400 flex items-center justify-center text-3xl sm:text-4xl shadow-lg shrink-0">
+            🤖
+          </div>
+
+          <div className="flex-1 w-full flex flex-col text-left">
+            <h3 className="font-body font-extrabold text-base sm:text-xl text-white mb-2 leading-snug">
+              What is a variable, and how are int, float, string, and Boolean different? Explain it to BitBot with an example!
+            </h3>
+
+            <div className="w-full bg-[#0e0626] border-2 border-purple-400/40 rounded-2xl p-3.5 flex flex-col relative shadow-inner">
+              <textarea
+                rows="3"
+                value={reflectionText}
+                onChange={e => setReflectionText(e.target.value)}
+                placeholder="Dear BitBot, a variable is a labelled box like score = 10 (int), speed = 4.5 (float)..."
+                className="w-full bg-transparent text-sm sm:text-base font-extrabold text-white placeholder-slate-400 outline-none resize-none font-sans"
+              />
+              <div className="text-xs font-black text-slate-300 text-right mt-1">
+                {charCount} / {minLength} min chars
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          disabled={charCount < minLength}
+          onClick={handleSubmit}
+          className="btn-gold font-display font-bold text-base sm:text-xl px-8 sm:px-10 py-3 rounded-full shadow-[0_0_25px_rgba(250,204,21,0.65)] hover:scale-105 transition cursor-pointer shrink-0"
+        >
+          Complete Lesson! 🎉
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function CelebrationScreen({ xp, stars, muted, onRestart }) {
+  useEffect(() => {
+    playMappedAudio('celebrate_1', muted);
+    try {
+      confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+    } catch {
+      // ignore
+    }
+    return () => stopNarration();
+  }, [muted]);
+
+  return (
+    <div className="w-screen min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden select-none z-20 bg-[#0c0424]">
+      <BgSymbols />
+
+      <div className="w-full max-w-md glass-card flex flex-col items-center text-center fade-in-up z-30 my-auto py-6 px-6">
+        <span className="text-5xl mb-2 animate-bounce">🤖🏆</span>
+
+        <div className="bg-[#1c0d38] border border-amber-400/40 text-amber-300 text-xs font-bold px-4 py-1 rounded-full mb-2">
+          Grade 5 Python Mastered!
+        </div>
+
+        <h1 className="font-display font-bold text-2xl sm:text-3xl text-white mb-2">
+          BitBot Reboot Complete!
+        </h1>
+
+        <p className="text-slate-300 text-xs sm:text-sm mb-4 leading-relaxed font-semibold">
+          Congratulations! You mastered Python variables, naming rules, <code className="font-mono text-cyan-300">int</code>, <code className="font-mono text-purple-300">float</code>, <code className="font-mono text-amber-300">str</code>, <code className="font-mono text-emerald-300">bool</code>, and <code className="font-mono text-white">print()</code>!
+        </p>
+
+        <div className="w-full bg-[#14082c] border border-white/10 rounded-2xl p-4 flex justify-around items-center mb-5">
+          <div className="flex flex-col items-center">
+            <span className="text-amber-400 font-display font-bold text-lg">{xp} XP</span>
+            <span className="text-slate-400 text-[11px]">Total Score</span>
+          </div>
+          <div className="h-8 w-px bg-white/10" />
+          <div className="flex flex-col items-center">
+            <span className="text-amber-300 font-display font-bold text-lg">{stars} ⭐</span>
+            <span className="text-slate-400 text-[11px]">Stars Earned</span>
+          </div>
+        </div>
+
+        <button onClick={onRestart} className="btn-gold text-sm px-8 py-3">
+          🔄 Play Module Again
+        </button>
+      </div>
+    </div>
+  );
+}
