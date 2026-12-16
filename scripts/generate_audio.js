@@ -70,7 +70,9 @@ async function generateOne(key, entry) {
 }
 
 async function main() {
-  const entries = Object.entries(AUDIO_MAP);
+  const rawEntries = Object.entries(AUDIO_MAP);
+  const rank = (k) => (k.startsWith('pq_') ? 1 : k.startsWith('ph_') ? 2 : 0);
+  const entries = rawEntries.sort((a, b) => rank(a[0]) - rank(b[0]));
   const totalChars = entries.reduce((sum, [, e]) => sum + (e.text?.length || 0), 0);
 
   console.log(`Audio entries in AUDIO_MAP: ${entries.length}`);
